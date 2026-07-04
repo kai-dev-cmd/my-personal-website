@@ -4,8 +4,11 @@
 # VS Code
 .vscode/
 
+# Vercel
+.vercel/
+
 # Node (future-proof)
 node_modules/
 
-# Vercel
-.vercel/
+# Logs
+*.log
