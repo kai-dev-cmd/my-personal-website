@@ -1,0 +1,11 @@
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
+
+# Node (future-proof)
+node_modules/
+
+# Vercel
+.vercel/
