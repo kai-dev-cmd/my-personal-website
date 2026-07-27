@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="description"
+        content="Kai's creative workboard — projects, profile, and contact."
+    >
+    <title>Kai — Creative Workboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body data-skin="cutting-mat">
+    <main class="site-shell">
+        <div class="mat-background" aria-hidden="true"></div>
+        <div class="mat-overlay" aria-hidden="true"></div>
+
+        <header class="room-header">
+            <h1>
+                <a class="room-wordmark" href="#desk" aria-label="Kai, back to the workboard">
+                    Kai
+                </a>
+            </h1>
+            <p class="room-instruction">
+                <span>Creative workboard</span>
+                Choose an object
+            </p>
+        </header>
+
+        <div class="floor-trash-can" aria-hidden="true">
+            <span class="trash-rim"></span>
+            <span class="trash-paper trash-paper--one"></span>
+            <span class="trash-paper trash-paper--two"></span>
+        </div>
+
+        <div class="table-frame">
+            <section class="desk" id="desk" aria-label="Kai's creative workboard">
+                <p class="edition table-edition" aria-label="Website edition 0.4A">
+                    Edition 0.4A<br>
+                    Manila, PH
+                </p>
+
+                <div class="desk-atmosphere" aria-hidden="true">
+                    <span class="lamp-light-pool"></span>
+
+                    <span class="desk-lamp-assembly">
+                        <span class="lamp-arm lamp-arm--upper"></span>
+                        <span class="lamp-joint"></span>
+                        <span class="lamp-arm lamp-arm--lower"></span>
+                        <span class="lamp-shade">
+                            <span class="lamp-shade-highlight"></span>
+                        </span>
+                    </span>
+
+                    <span class="cutting-mat">
+                        <span class="mat-mark">A3 / 10 MM</span>
+                    </span>
+
+                    <span class="coffee-ring"></span>
+                    <span class="coffee-cup">
+                        <span class="coffee-surface"></span>
+                        <span class="coffee-highlight"></span>
+                    </span>
+
+                    <span class="polaroid-cluster">
+                        <span class="loose-polaroid loose-polaroid--one">
+                            <span class="polaroid-exposure polaroid-exposure--one"></span>
+                        </span>
+                        <span class="loose-polaroid loose-polaroid--two">
+                            <span class="polaroid-exposure polaroid-exposure--two"></span>
+                        </span>
+                    </span>
+
+                    <span class="crumpled-paper">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </div>
+
+                <div class="object-stage">
+                <div class="creator-id-position">
+                <button
+                    class="creator-id-object"
+                    id="open-profile"
+                    type="button"
+                    aria-haspopup="true"
+                    aria-controls="about-profile"
+                    aria-label="Open Kai's creator profile"
+                >
+                    <span class="id-clip" aria-hidden="true">
+                        <span></span>
+                    </span>
+
+                    <span class="creator-card">
+                        <span class="card-gloss" aria-hidden="true"></span>
+
+                        <span class="id-card-header">
+                            <span>Creator identification</span>
+                            <span>K/01</span>
+                        </span>
+
+                        <span class="id-card-body">
+                            <span class="id-portrait" aria-hidden="true">
+                                <span class="portrait-monogram">K</span>
+                                <span class="portrait-note">Portrait<br>to be filed</span>
+                            </span>
+
+                            <span class="id-details">
+                                <span class="id-name">Kai</span>
+                                <span class="id-role">Creative Developer</span>
+                                <span class="id-fields">
+                                    <span>
+                                        <small>Focus</small>
+                                        Software / Automation<br>
+                                        Interactive experiences
+                                    </span>
+                                    <span>
+                                        <small>Base</small>
+                                        Manila, PH
+                                    </span>
+                                </span>
+                            </span>
+                        </span>
+
+                        <span class="id-card-footer">
+                            <span>Personal studio pass</span>
+                            <span>Valid / Always</span>
+                        </span>
+                    </span>
+
+                    <span class="creator-id-prompt">
+                        <span>About Kai</span>
+                        <span aria-hidden="true">↗</span>
+                    </span>
+
+                    <span class="object-glints" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
+            </div>
+
+            <div class="contact-envelope-position">
+                <button
+                    class="contact-envelope-object"
+                    id="open-contact"
+                    type="button"
+                    aria-haspopup="true"
+                    aria-controls="contact-view"
+                    aria-label="Open contact envelope"
+                >
+                    <span class="tabletop-envelope" aria-hidden="true">
+                        <span class="tabletop-envelope-back"></span>
+                        <span class="tabletop-envelope-left"></span>
+                        <span class="tabletop-envelope-right"></span>
+                        <span class="tabletop-envelope-bottom"></span>
+                        <span class="tabletop-envelope-top"></span>
+                        <span class="envelope-address">
+                            <small>For correspondence</small>
+                            <span>Kai</span>
+                            <small>Manila, PH</small>
+                        </span>
+                        <span class="envelope-seal">K</span>
+                    </span>
+
+                    <span class="contact-envelope-prompt">
+                        <span>Contact</span>
+                        <span aria-hidden="true">↗</span>
+                    </span>
+
+                    <span class="object-glints" aria-hidden="true">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </button>
+            </div>
+
+            <button
+                class="folder-stack journal-object"
+                id="open-archive"
+                type="button"
+                aria-haspopup="true"
+                aria-controls="project-archive"
+                aria-label="Open Kai's project journal"
+            >
+                <span class="journal-cover" aria-hidden="true">
+                    <span class="journal-spine"></span>
+                    <span class="journal-pages"></span>
+                    <span class="journal-label">
+                        <small>Selected work</small>
+                        <span>Projects</span>
+                        <em>01—05</em>
+                    </span>
+                    <span class="journal-elastic"></span>
+                </span>
+                <span class="folder-prompt">
+                    <span>Open projects</span>
+                    <span aria-hidden="true">↗</span>
+                </span>
+
+                <span class="object-glints" aria-hidden="true">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </span>
+            </button>
+                </div>
+
+                <footer class="desk-footer">
+                    <p>Portfolio / 2026</p>
+                    <p>Choose an object to explore</p>
+                </footer>
+            </section>
+        </div>
+
+        <section
+            class="archive"
+            id="project-archive"
+            aria-labelledby="archive-title"
+            aria-hidden="true"
+        >
+            <div class="archive-inner">
+                <header class="archive-header">
+                    <button class="back-button" id="close-archive" type="button">
+                        <span aria-hidden="true">←</span>
+                        Back to board
+                    </button>
+
+                    <div class="archive-heading">
+                        <p class="archive-kicker">Index 01 / Selected work</p>
+                        <h2 id="archive-title">Project Archive</h2>
+                        <p>
+                            Systems, tools, and interactive experiments built
+                            through curiosity and careful iteration.
+                        </p>
+                    </div>
+
+                    <p class="archive-count">
+                        <span>Files</span>
+                        <strong>05</strong>
+                    </p>
+                </header>
+
+                <div class="archive-rule" aria-hidden="true"></div>
+
+                <div class="project-grid" aria-label="Project files">
+                    <button
+                        class="project-file project-file--blue"
+                        type="button"
+                        data-project="blueprint"
+                        style="--file-order: 0"
+                    >
+                        <span class="file-tab">
+                            <span>Interactive</span>
+                            <span>01</span>
+                        </span>
+                        <span class="file-visual file-visual--blueprint" aria-hidden="true">
+                            <span class="blueprint-window"></span>
+                            <span class="blueprint-line blueprint-line--one"></span>
+                            <span class="blueprint-line blueprint-line--two"></span>
+                            <span class="blueprint-line blueprint-line--three"></span>
+                        </span>
+                        <span class="file-meta">Node.js / React / FastAPI / AI</span>
+                        <strong>Code Blueprint Lab</strong>
+                        <span class="file-description">
+                            An educational platform for learning software
+                            architecture through specification-driven development.
+                        </span>
+                        <span class="file-action">Open file <span aria-hidden="true">↗</span></span>
+                    </button>
+
+                    <button
+                        class="project-file project-file--ochre"
+                        type="button"
+                        data-project="database"
+                        style="--file-order: 1"
+                    >
+                        <span class="file-tab">
+                            <span>Database</span>
+                            <span>02</span>
+                        </span>
+                        <span class="file-visual file-visual--database" aria-hidden="true">
+                            <span class="database-disc database-disc--one"></span>
+                            <span class="database-disc database-disc--two"></span>
+                            <span class="database-disc database-disc--three"></span>
+                            <span class="database-stem"></span>
+                        </span>
+                        <span class="file-meta">PostgreSQL / SQL / Git</span>
+                        <strong>Hotel Reservation Database</strong>
+                        <span class="file-description">
+                            A relational reservation system shaped around data
+                            integrity, business queries, and maintainable design.
+                        </span>
+                        <span class="file-action">Open file <span aria-hidden="true">↗</span></span>
+                    </button>
+
+                    <button
+                        class="project-file project-file--rose"
+                        type="button"
+                        data-project="hotel-cli"
+                        style="--file-order: 2"
+                    >
+                        <span class="file-tab">
+                            <span>System</span>
+                            <span>03</span>
+                        </span>
+                        <span class="file-visual file-visual--terminal" aria-hidden="true">
+                            <span>&gt; check_in guest</span>
+                            <span>room_204 available</span>
+                            <span>reservation saved_</span>
+                        </span>
+                        <span class="file-meta">Python / PostgreSQL</span>
+                        <strong>Hotel Management CLI</strong>
+                        <span class="file-description">
+                            A command-line application for managing rooms,
+                            guests, reservations, and operational reports.
+                        </span>
+                        <span class="file-action">Open file <span aria-hidden="true">↗</span></span>
+                    </button>
+
+                    <button
+                        class="project-file project-file--green"
+                        type="button"
+                        data-project="cafe"
+                        style="--file-order: 3"
+                    >
+                        <span class="file-tab">
+                            <span>Simulation</span>
+                            <span>04</span>
+                        </span>
+                        <span class="file-visual file-visual--cafe" aria-hidden="true">
+                            <span class="cup">
+                                <span class="cup-coffee"></span>
+                            </span>
+                            <span class="cup-handle"></span>
+                            <span class="steam steam--one"></span>
+                            <span class="steam steam--two"></span>
+                        </span>
+                        <span class="file-meta">JavaScript / HTML / CSS</span>
+                        <strong>Cafe Simulation System</strong>
+                        <span class="file-description">
+                            An interactive management simulation with inventory,
+                            production, customers, and resource-based play.
+                        </span>
+                        <span class="file-action">Open file <span aria-hidden="true">↗</span></span>
+                    </button>
+
+                    <button
+                        class="project-file project-file--slate"
+                        type="button"
+                        data-project="vm-hunter"
+                        style="--file-order: 4"
+                    >
+                        <span class="file-tab">
+                            <span>Automation</span>
+                            <span>05</span>
+                        </span>
+                        <span class="file-visual file-visual--radar" aria-hidden="true">
+                            <span class="radar-ring radar-ring--outer"></span>
+                            <span class="radar-ring radar-ring--inner"></span>
+                            <span class="radar-axis radar-axis--x"></span>
+                            <span class="radar-axis radar-axis--y"></span>
+                            <span class="radar-sweep"></span>
+                            <span class="radar-point"></span>
+                        </span>
+                        <span class="file-meta">Python / Oracle Cloud</span>
+                        <strong>Oracle VM Hunter</strong>
+                        <span class="file-description">
+                            A utility that retries Always Free ARM instance
+                            creation until cloud capacity becomes available.
+                        </span>
+                        <span class="file-action">Open file <span aria-hidden="true">↗</span></span>
+                    </button>
+                </div>
+
+                <footer class="archive-footer">
+                    <p>End of index</p>
+                    <button class="text-button" id="close-archive-footer" type="button">
+                        Return to board ↑
+                    </button>
+                </footer>
+            </div>
+        </section>
+
+        <section
+            class="about-profile"
+            id="about-profile"
+            aria-labelledby="about-title"
+            aria-hidden="true"
+        >
+            <div class="profile-inner">
+                <header class="profile-header">
+                    <button class="back-button profile-back" id="close-profile" type="button">
+                        <span aria-hidden="true">←</span>
+                        Back to board
+                    </button>
+
+                    <p class="profile-file-number">
+                        Personal file<br>
+                        K/01 — 2026
+                    </p>
+                </header>
+
+                <div class="profile-layout">
+                    <div class="profile-id-stage" aria-hidden="true">
+                        <div class="profile-lanyard"></div>
+                        <div class="profile-id-card">
+                            <span class="id-card-header">
+                                <span>Creator identification</span>
+                                <span>K/01</span>
+                            </span>
+
+                            <span class="id-card-body">
+                                <span class="id-portrait">
+                                    <span class="portrait-monogram">K</span>
+                                    <span class="portrait-note">Portrait<br>to be filed</span>
+                                </span>
+
+                                <span class="id-details">
+                                    <span class="id-name">Kai</span>
+                                    <span class="id-role">Creative Developer</span>
+                                    <span class="id-fields">
+                                        <span>
+                                            <small>Focus</small>
+                                            Software / Automation<br>
+                                            Interactive experiences
+                                        </span>
+                                        <span>
+                                            <small>Base</small>
+                                            Manila, PH
+                                        </span>
+                                    </span>
+                                </span>
+                            </span>
+
+                            <span class="id-card-footer">
+                                <span>Personal studio pass</span>
+                                <span>Valid / Always</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <article class="profile-sheet">
+                        <p class="profile-kicker">About / The person behind the work</p>
+                        <h2 id="about-title">
+                            A creative mind<br>
+                            with a builder’s instinct.
+                        </h2>
+
+                        <p class="profile-intro">
+                            Hi, I’m Kai. I enjoy turning complex ideas into
+                            thoughtful systems, useful tools, and playful
+                            interactive experiences. My work lives somewhere
+                            between careful engineering and creative curiosity.
+                        </p>
+
+                        <div class="profile-notes">
+                            <section>
+                                <p class="note-number">01</p>
+                                <h3>Currently building</h3>
+                                <p>
+                                    Backend applications, automation tools, and
+                                    interfaces that make technical ideas easier
+                                    to understand and use.
+                                </p>
+                            </section>
+
+                            <section>
+                                <p class="note-number">02</p>
+                                <h3>Currently exploring</h3>
+                                <p>
+                                    Software architecture, AI-assisted workflows,
+                                    databases, and creative web interactions with
+                                    a physical sense of place.
+                                </p>
+                            </section>
+
+                            <section>
+                                <p class="note-number">03</p>
+                                <h3>Outside the terminal</h3>
+                                <p>
+                                    Photography, sketching, visual experiments,
+                                    and collecting the small details that make
+                                    digital work feel personal.
+                                </p>
+                            </section>
+                        </div>
+
+                        <footer class="profile-sheet-footer">
+                            <p>Filed from Manila, Philippines</p>
+                            <button class="text-button" id="close-profile-footer" type="button">
+                                Return to board ↑
+                            </button>
+                        </footer>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section
+            class="contact-view"
+            id="contact-view"
+            aria-labelledby="contact-title"
+            aria-hidden="true"
+        >
+            <header class="contact-view-header">
+                <button class="back-button contact-back" id="close-contact" type="button">
+                    <span aria-hidden="true">←</span>
+                    Back to board
+                </button>
+
+                <p>
+                    Personal correspondence<br>
+                    File C/01
+                </p>
+            </header>
+
+            <div class="contact-scene">
+                <div class="expanded-envelope" id="expanded-envelope">
+                    <div class="contact-envelope-back-panel"></div>
+
+                    <article class="contact-letter">
+                        <p class="contact-letter-kicker">A line is open</p>
+                        <h2 id="contact-title">Leave a note.</h2>
+                        <p class="contact-letter-message">
+                            Have an idea, a project, or something interesting
+                            to share? I’d be glad to hear from you.
+                        </p>
+
+                        <a class="contact-email" href="mailto:kzrsmn@proton.me">
+                            kzrsmn@proton.me
+                        </a>
+
+                        <div class="contact-actions">
+                            <a class="contact-action contact-action-primary" href="mailto:kzrsmn@proton.me">
+                                Send email <span aria-hidden="true">↗</span>
+                            </a>
+                            <button class="contact-action" id="copy-email" type="button">
+                                Copy email
+                            </button>
+                        </div>
+
+                        <p class="copy-status" id="copy-status" role="status" aria-live="polite"></p>
+                    </article>
+
+                    <div class="contact-flap contact-flap-bottom" aria-hidden="true"></div>
+                    <div class="contact-flap contact-flap-left" aria-hidden="true"></div>
+                    <div class="contact-flap contact-flap-right" aria-hidden="true"></div>
+                    <div class="contact-flap contact-flap-top" aria-hidden="true">
+                        <span class="expanded-seal">K</span>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="contact-view-footer">
+                <p>Replies may take a little time—but they are always read.</p>
+                <button class="text-button" id="close-contact-footer" type="button">
+                    Refold and return ↑
+                </button>
+            </footer>
+        </section>
+    </main>
+
+    <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
+        <div class="dialog-paper">
+            <header class="dialog-header">
+                <p id="dialog-index">Project file</p>
+                <button class="dialog-close" id="close-dialog" type="button" aria-label="Close project file">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </header>
+
+            <div class="dialog-content">
+                <p class="dialog-category" id="dialog-category"></p>
+                <h2 id="dialog-title"></h2>
+                <p class="dialog-summary" id="dialog-summary"></p>
+
+                <dl class="dialog-facts">
+                    <div>
+                        <dt>Tools</dt>
+                        <dd id="dialog-tools"></dd>
+                    </div>
+                    <div>
+                        <dt>Status</dt>
+                        <dd id="dialog-status"></dd>
+                    </div>
+                </dl>
+
+                <a
+                    class="dialog-link"
+                    id="dialog-link"
+                    href="#"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    View source <span aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="script.js"></script>
+</body>
+</html>
