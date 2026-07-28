@@ -6,52 +6,102 @@ const introTrack = document.querySelector("#home");
 const aboutSection = document.querySelector("#about");
 const projectsSection = document.querySelector("#projects");
 const contactSection = document.querySelector("#email");
-const wordGrid = document.querySelector(".word-grid");
+const crosswordBoard = document.querySelector("#crossword-board");
 const portraitImage = document.querySelector(".portrait-image");
-const wordLetters = [...document.querySelectorAll("[data-word-index]")].sort(
-    (first, second) =>
-        Number(first.dataset.wordIndex) - Number(second.dataset.wordIndex)
-);
-const worldDestinations = [
-    ...document.querySelectorAll("[data-destination-index]")
-].sort(
-    (first, second) =>
-        Number(first.dataset.destinationIndex) -
-        Number(second.dataset.destinationIndex)
-);
 const navigationLinks = [...document.querySelectorAll("[data-scroll-target]")];
 const copyEmailButton = document.querySelector("#copy-email");
 const copyStatus = document.querySelector("#copy-status");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const emailAddress = "kzrsmn@proton.me";
 const portraitFrameSources = Array.from(
-    { length: 6 },
-    (_, index) => `assets/images/profile-stage/frame-${index + 1}.png`
+    { length: 9 },
+    (_, index) => `assets/images/lens-stage/frame-${index + 1}.png`
 );
+
+const wordSearchRows = [
+    "FQNRHTCVA",
+    "MABKESIYU",
+    "PDTULXGNO",
+    "ZSAVLDQKM",
+    "CBPWORLDF",
+    "YIRNEXATG",
+    "UKSDMOJPH",
+    "VAGCTYENR",
+    "NXQIBSKUZ"
+];
+
+const wordSearchSelections = [
+    {
+        id: "hello-h",
+        row: 0,
+        column: 4,
+        revealStart: 0.08,
+        exitBatch: 0
+    },
+    {
+        id: "hello-e",
+        row: 1,
+        column: 4,
+        revealStart: 0.105,
+        exitBatch: 1
+    },
+    {
+        id: "hello-l-one",
+        row: 2,
+        column: 4,
+        revealStart: 0.13,
+        exitBatch: 2
+    },
+    {
+        id: "hello-l-two",
+        row: 3,
+        column: 4,
+        revealStart: 0.155,
+        exitBatch: 3
+    },
+    {
+        id: "world-w",
+        row: 4,
+        column: 3,
+        revealStart: 0.205,
+        exitBatch: 3
+    },
+    {
+        id: "world-r",
+        row: 4,
+        column: 5,
+        revealStart: 0.23,
+        exitBatch: 2
+    },
+    {
+        id: "world-l",
+        row: 4,
+        column: 6,
+        revealStart: 0.255,
+        exitBatch: 1
+    },
+    {
+        id: "world-d",
+        row: 4,
+        column: 7,
+        revealStart: 0.28,
+        exitBatch: 0
+    },
+    { id: "shared-o", row: 4, column: 4, revealStart: 0.305 }
+];
 
 let storyFrame = null;
 let copyResetTimer = null;
-let letterGeometry = [];
 let portraitFramesReady = false;
 let currentPortraitFrame = 1;
 let lastPortraitSource = portraitFrameSources[0];
-
-function preloadPortraitFrame(source) {
-    return new Promise((resolve) => {
-        const image = new Image();
-
-        image.decoding = "async";
-        image.onload = () => resolve(true);
-        image.onerror = () => resolve(false);
-        image.src = source;
-    });
-}
-
-async function preparePortraitFrames() {
-    await Promise.all(portraitFrameSources.map(preloadPortraitFrame));
-    portraitFramesReady = true;
-    scheduleStoryUpdate();
-}
+let wordCells = [];
+let clearableCells = [];
+let selectedWordCells = [];
+let focusO = null;
+let focusMetrics = {
+    cellTargetScale: 24
+};
 
 function clamp(value, minimum = 0, maximum = 1) {
     return Math.min(Math.max(value, minimum), maximum);
@@ -78,96 +128,185 @@ function interpolate(start, end, progress) {
     return start + (end - start) * progress;
 }
 
-function getPortraitStageRect() {
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-    const heightLimit = viewportWidth <= 700 ? 0.72 : 0.84;
-    const height = Math.min(viewportHeight * heightLimit, 840);
-    const width = height * (4 / 3);
+function getResolvedPortraitScale() {
+    if (window.innerWidth <= 700) {
+        return 0.84;
+    }
 
-    return {
-        x: (viewportWidth - width) / 2,
-        y: viewportHeight - height + (viewportWidth <= 700 ? 12 : 26),
-        width,
-        height
-    };
+    if (window.innerWidth <= 1000) {
+        return 0.8;
+    }
+
+    return 0.76;
 }
 
-function measureLetterGeometry() {
-    if (!wordGrid || wordLetters.length !== worldDestinations.length) {
+function preloadPortraitFrame(source) {
+    return new Promise((resolve) => {
+        const image = new Image();
+
+        image.decoding = "async";
+        image.onload = () => resolve(true);
+        image.onerror = () => resolve(false);
+        image.src = source;
+    });
+}
+
+async function preparePortraitFrames() {
+    await Promise.all(portraitFrameSources.map(preloadPortraitFrame));
+    portraitFramesReady = true;
+    scheduleStoryUpdate();
+}
+
+function buildCrossword() {
+    const selectionByPosition = new Map(
+        wordSearchSelections.map((selection) => [
+            `${selection.row}-${selection.column}`,
+            selection
+        ])
+    );
+
+    wordCells = [];
+    selectedWordCells = [];
+    crosswordBoard.replaceChildren();
+
+    wordSearchRows.forEach((row, rowIndex) => {
+        [...row].forEach((character, columnIndex) => {
+            const position = `${rowIndex}-${columnIndex}`;
+            const selection = selectionByPosition.get(position);
+            const cell = document.createElement("span");
+            const letter = document.createElement("span");
+            const cellData = {
+                element: cell,
+                letterElement: letter,
+                row: rowIndex,
+                column: columnIndex,
+                selection
+            };
+
+            cell.className = "crossword-cell";
+            letter.className = "cell-letter";
+            letter.textContent = character;
+            cell.append(letter);
+
+            if (selection) {
+                Object.assign(cellData, selection);
+
+                cell.classList.add("is-word");
+                cell.dataset.tileId = selection.id;
+                selectedWordCells.push(cellData);
+
+                if (selection.id === "shared-o") {
+                    cell.classList.add("is-focus-o");
+                    focusO = cell;
+                }
+            }
+
+            wordCells.push(cellData);
+            crosswordBoard.append(cell);
+        });
+    });
+
+    clearableCells = wordCells
+        .filter(({ selection }) => !selection)
+        .sort((first, second) => {
+            const firstDistance = Math.max(
+                Math.abs(first.row - 4),
+                Math.abs(first.column - 4)
+            );
+            const secondDistance = Math.max(
+                Math.abs(second.row - 4),
+                Math.abs(second.column - 4)
+            );
+
+            return (
+                secondDistance - firstDistance ||
+                ((first.row * 17 + first.column * 29) % 81) -
+                    ((second.row * 17 + second.column * 29) % 81)
+            );
+        })
+        .map((cellData, index) => ({
+            ...cellData,
+            clearBatch: Math.floor(index / 5)
+        }));
+}
+
+function measureFocusO() {
+    if (!focusO) {
         return;
     }
 
-    const gridRect = wordGrid.getBoundingClientRect();
+    const activeScale = root.style.getPropertyValue(
+        "--focus-cell-scale"
+    );
 
-    letterGeometry = wordLetters.map((letter, index) => {
-        const destination = worldDestinations[index];
-        const destinationRect = destination.getBoundingClientRect();
-        const sourceX =
-            gridRect.left + letter.offsetLeft + letter.offsetWidth / 2;
-        const sourceY =
-            gridRect.top + letter.offsetTop + letter.offsetHeight / 2;
-        const destinationX =
-            destinationRect.left + destinationRect.width / 2;
-        const destinationY =
-            destinationRect.top + destinationRect.height / 2;
-        const sourceFontSize = parseFloat(
-            window.getComputedStyle(letter).fontSize
-        );
-        const destinationFontSize = parseFloat(
-            window.getComputedStyle(destination).fontSize
-        );
+    root.style.setProperty("--focus-cell-scale", "1");
 
-        return {
-            x: destinationX - sourceX,
-            y: destinationY - sourceY,
-            scale: destinationFontSize / sourceFontSize
-        };
-    });
+    const focusRect = focusO.getBoundingClientRect();
+    const cellTargetScale = clamp(
+        Math.max(
+            window.innerWidth / Math.max(1, focusRect.width),
+            window.innerHeight / Math.max(1, focusRect.height)
+        ) * 1.08,
+        12,
+        80
+    );
+
+    if (activeScale) {
+        root.style.setProperty("--focus-cell-scale", activeScale);
+    } else {
+        root.style.removeProperty("--focus-cell-scale");
+    }
+
+    focusMetrics = { cellTargetScale };
 }
 
-function updateLetterDiscovery(heroProgress) {
-    const rawFoundCount = Math.floor((heroProgress - 0.05) / 0.022) + 1;
-    const foundCount = clamp(rawFoundCount, 0, wordLetters.length);
+function updateWordSearch(heroProgress) {
+    selectedWordCells.forEach((cellData) => {
+        const findProgress = rangeProgress(
+            heroProgress,
+            cellData.revealStart,
+            cellData.revealStart + 0.032
+        );
 
-    wordLetters.forEach((letter, index) => {
-        letter.classList.toggle("is-found", index < foundCount);
+        cellData.element.classList.toggle(
+            "is-found",
+            findProgress >= 0.5
+        );
     });
-}
 
-function updateLetterExtraction(progress) {
-    wordLetters.forEach((letter, index) => {
-        const geometry = letterGeometry[index];
+    const clearProgress = progressBetween(heroProgress, 0.35, 0.47);
+    const clearBatchCount =
+        Math.max(...clearableCells.map(({ clearBatch }) => clearBatch), 0) + 1;
+    const clearedThrough =
+        clearProgress <= 0
+            ? -1
+            : Math.ceil(clearProgress * clearBatchCount) - 1;
 
-        if (!geometry) {
-            return;
-        }
+    clearableCells.forEach(({ element, clearBatch }) => {
+        element.classList.toggle(
+            "is-cleared",
+            clearBatch <= clearedThrough
+        );
+    });
 
-        const x = geometry.x * progress;
-        const y = geometry.y * progress;
-        const scale = interpolate(1, geometry.scale, progress);
+    const wordExitProgress = progressBetween(heroProgress, 0.47, 0.535);
+    const wordClearedThrough =
+        wordExitProgress <= 0
+            ? -1
+            : Math.ceil(wordExitProgress * 4) - 1;
 
-        letter.style.transform =
-            `translate3d(${x}px, ${y}px, 0) scale(${scale})`;
-
-        if (progress <= 0) {
-            letter.style.removeProperty("color");
-            return;
-        }
-
-        const red = Math.round(interpolate(12, 244, progress));
-        const green = Math.round(interpolate(13, 241, progress));
-        const blue = Math.round(interpolate(14, 232, progress));
-
-        letter.style.color = `rgb(${red}, ${green}, ${blue})`;
+    selectedWordCells.forEach(({ element, exitBatch }) => {
+        element.classList.toggle(
+            "is-cleared",
+            Number.isInteger(exitBatch) &&
+                exitBatch <= wordClearedThrough
+        );
     });
 }
 
 function showPortraitFrame(frameNumber) {
-    const safeFrame = clamp(
-        frameNumber,
-        1,
-        portraitFrameSources.length
+    const safeFrame = Math.round(
+        clamp(frameNumber, 1, portraitFrameSources.length)
     );
 
     if (!portraitFramesReady || safeFrame === currentPortraitFrame) {
@@ -231,70 +370,90 @@ function updateStory() {
         introTrack.offsetTop,
         introTrack.offsetTop + heroTravel
     );
-    const extraction = rangeProgress(heroProgress, 0.29, 0.43);
-    const portraitReveal = rangeProgress(heroProgress, 0.39, 0.56);
+    const redZoomProgress = rangeProgress(heroProgress, 0.535, 0.625);
+    const blackFillProgress = rangeProgress(heroProgress, 0.595, 0.665);
+    const letterExitProgress = rangeProgress(heroProgress, 0.605, 0.65);
+    const crosswordExit = rangeProgress(heroProgress, 0.655, 0.715);
+    const portraitReveal = rangeProgress(heroProgress, 0.655, 0.715);
     const portraitSequenceProgress = progressBetween(
         heroProgress,
-        0.44,
-        0.67
+        0.68,
+        0.86
     );
     const requestedPortraitFrame =
         1 + Math.round(
             portraitSequenceProgress * (portraitFrameSources.length - 1)
         );
-    const wordDepth = rangeProgress(heroProgress, 0.5, 0.65);
-    const nameReveal = rangeProgress(heroProgress, 0.62, 0.77);
-    const heroExit = rangeProgress(heroProgress, 0.86, 0.99);
-    const cueExit = rangeProgress(heroProgress, 0.02, 0.14);
+    const portraitScaleProgress = rangeProgress(
+        heroProgress,
+        0.73,
+        0.86
+    );
+    const portraitStageScale = interpolate(
+        1,
+        getResolvedPortraitScale(),
+        portraitScaleProgress
+    );
+    const portraitWorldReveal = rangeProgress(heroProgress, 0.78, 0.89);
+    const nameReveal = rangeProgress(heroProgress, 0.86, 0.94);
+    const storyExit = rangeProgress(
+        scrollPosition,
+        aboutSection.offsetTop,
+        aboutSection.offsetTop + viewportHeight * 0.25
+    );
+    const cueExit = rangeProgress(heroProgress, 0.02, 0.12);
+    const focusCellScale = interpolate(
+        1,
+        focusMetrics.cellTargetScale,
+        redZoomProgress
+    );
+    const focusRed = Math.round(interpolate(212, 0, blackFillProgress));
+    const focusGreen = Math.round(interpolate(37, 0, blackFillProgress));
 
-    updateLetterDiscovery(heroProgress);
-    updateLetterExtraction(extraction);
+    updateWordSearch(heroProgress);
     showPortraitFrame(requestedPortraitFrame);
 
-    root.style.setProperty("--grid-opacity", (1 - extraction).toFixed(3));
     root.style.setProperty(
-        "--selection-opacity",
-        (1 - extraction).toFixed(3)
+        "--focus-cell-scale",
+        focusCellScale.toFixed(4)
     );
     root.style.setProperty(
-        "--word-layer-opacity",
-        ((1 - wordDepth * 0.68) * (1 - heroExit)).toFixed(3)
-    );
-    root.style.setProperty("--hero-opacity", (1 - heroExit).toFixed(3));
-    root.style.setProperty("--hero-lift", `${heroExit * -120}px`);
-    root.style.setProperty(
-        "--name-opacity",
-        (nameReveal * (1 - heroExit)).toFixed(3)
+        "--focus-cell-color",
+        `rgb(${focusRed}, ${focusGreen}, 0)`
     );
     root.style.setProperty(
-        "--name-y",
-        `${(1 - nameReveal) * 160 - heroExit * 110}px`
+        "--focus-letter-opacity",
+        (1 - letterExitProgress).toFixed(3)
+    );
+    root.style.setProperty(
+        "--crossword-opacity",
+        (1 - crosswordExit).toFixed(3)
     );
     root.style.setProperty(
         "--scroll-cue-opacity",
         (1 - cueExit).toFixed(3)
     );
-
-    const portraitRect = getPortraitStageRect();
-    const entranceScale = interpolate(0.84, 1, portraitReveal);
-    const portraitWidth = portraitRect.width * entranceScale;
-    const portraitHeight = portraitRect.height * entranceScale;
-    const portraitX =
-        portraitRect.x + (portraitRect.width - portraitWidth) / 2;
-    const portraitY =
-        portraitRect.y +
-        (portraitRect.height - portraitHeight) / 2 +
-        (1 - portraitReveal) * 90 -
-        heroExit * 110;
-
-    root.style.setProperty("--portrait-x", `${portraitX}px`);
-    root.style.setProperty("--portrait-y", `${portraitY}px`);
-    root.style.setProperty("--portrait-size", `${portraitWidth}px`);
-    root.style.setProperty("--portrait-height", `${portraitHeight}px`);
     root.style.setProperty(
         "--portrait-opacity",
-        (portraitReveal * (1 - heroExit)).toFixed(3)
+        (portraitReveal * (1 - storyExit)).toFixed(3)
     );
+    root.style.setProperty(
+        "--portrait-stage-scale",
+        portraitStageScale.toFixed(4)
+    );
+    root.style.setProperty(
+        "--portrait-world-opacity",
+        (portraitWorldReveal * 0.3 * (1 - storyExit)).toFixed(3)
+    );
+    root.style.setProperty(
+        "--name-opacity",
+        (nameReveal * (1 - storyExit)).toFixed(3)
+    );
+    root.style.setProperty(
+        "--name-y",
+        `${(1 - nameReveal) * 160}px`
+    );
+    root.style.setProperty("--story-opacity", (1 - storyExit).toFixed(3));
 }
 
 function scheduleStoryUpdate() {
@@ -307,7 +466,7 @@ function scheduleStoryUpdate() {
 
 function handleViewportChange() {
     window.requestAnimationFrame(() => {
-        measureLetterGeometry();
+        measureFocusO();
         scheduleStoryUpdate();
     });
 }
@@ -382,25 +541,26 @@ async function copyEmail() {
 
 function clearAnimatedStyles() {
     [
-        "--hero-opacity",
-        "--hero-lift",
-        "--grid-opacity",
-        "--selection-opacity",
-        "--word-layer-opacity",
+        "--crossword-opacity",
+        "--focus-cell-scale",
+        "--focus-cell-color",
+        "--focus-letter-opacity",
+        "--portrait-world-opacity",
         "--name-opacity",
         "--name-y",
         "--scroll-cue-opacity",
-        "--portrait-x",
-        "--portrait-y",
-        "--portrait-size",
-        "--portrait-height",
-        "--portrait-opacity"
+        "--portrait-opacity",
+        "--portrait-stage-scale",
+        "--story-opacity"
     ].forEach((property) => root.style.removeProperty(property));
 
-    wordLetters.forEach((letter) => {
-        letter.classList.remove("is-found");
-        letter.style.removeProperty("color");
-        letter.style.removeProperty("transform");
+    selectedWordCells.forEach(({ element }) => {
+        element.classList.remove("is-found");
+        element.classList.remove("is-cleared");
+    });
+
+    clearableCells.forEach(({ element }) => {
+        element.classList.remove("is-cleared");
     });
 }
 
@@ -430,11 +590,20 @@ reducedMotion.addEventListener("change", () => {
 });
 
 window.addEventListener("load", () => {
-    measureLetterGeometry();
+    measureFocusO();
     navigateToInitialHash();
     scheduleStoryUpdate();
 });
 
-measureLetterGeometry();
+buildCrossword();
+measureFocusO();
+updateStory();
 preparePortraitFrames();
 scheduleStoryUpdate();
+
+if (document.fonts?.ready) {
+    document.fonts.ready.then(() => {
+        measureFocusO();
+        scheduleStoryUpdate();
+    });
+}

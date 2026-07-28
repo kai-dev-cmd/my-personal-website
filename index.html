@@ -8,6 +8,20 @@
         content="Kai — creative developer building thoughtful software, systems, and interactive experiences."
     >
     <title>Kai — Creative Developer</title>
+    <link
+        rel="preload"
+        href="assets/Jost/OpenType/Jost-600-Semi.otf"
+        as="font"
+        type="font/otf"
+        crossorigin
+    >
+    <link
+        rel="preload"
+        href="assets/Jost/OpenType/Jost-700-Bold.otf"
+        as="font"
+        type="font/otf"
+        crossorigin
+    >
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -28,13 +42,18 @@
 
     <main id="main-content">
         <div class="story-layer" aria-hidden="true">
+            <div class="portrait-world-visual">
+                <span>HELLO</span>
+                <span>WORLD</span>
+            </div>
+
             <div class="portrait-stage-actor">
                 <img
                     class="portrait-image"
-                    src="assets/images/profile-stage/frame-1.png"
+                    src="assets/images/lens-stage/frame-1.png"
                     alt=""
                     width="1600"
-                    height="1200"
+                    height="900"
                     fetchpriority="high"
                 >
             </div>
@@ -46,96 +65,11 @@
             <div class="sticky-stage intro-stage">
                 <h1 class="hero-semantic">Hello World. I'm Kai.</h1>
 
-                <div class="word-search-visual" aria-hidden="true">
+                <div class="crossword-visual" aria-hidden="true">
                     <p class="chapter-kicker">01 / Introduction</p>
 
-                    <div class="word-grid">
-                        <span class="word-cell">Q</span>
-                        <span class="word-cell word-letter" data-word-index="0">H</span>
-                        <span class="word-cell">R</span>
-                        <span class="word-cell">T</span>
-                        <span class="word-cell">V</span>
-                        <span class="word-cell">N</span>
-                        <span class="word-cell">C</span>
-                        <span class="word-cell">X</span>
-                        <span class="word-cell">A</span>
-
-                        <span class="word-cell">M</span>
-                        <span class="word-cell">U</span>
-                        <span class="word-cell word-letter" data-word-index="1">E</span>
-                        <span class="word-cell">S</span>
-                        <span class="word-cell">P</span>
-                        <span class="word-cell">K</span>
-                        <span class="word-cell">B</span>
-                        <span class="word-cell">I</span>
-                        <span class="word-cell">Y</span>
-
-                        <span class="word-cell">D</span>
-                        <span class="word-cell">W</span>
-                        <span class="word-cell">G</span>
-                        <span class="word-cell word-letter" data-word-index="2">L</span>
-                        <span class="word-cell">N</span>
-                        <span class="word-cell">A</span>
-                        <span class="word-cell">S</span>
-                        <span class="word-cell">C</span>
-                        <span class="word-cell word-letter" data-word-index="5">W</span>
-
-                        <span class="word-cell">B</span>
-                        <span class="word-cell">U</span>
-                        <span class="word-cell">F</span>
-                        <span class="word-cell">T</span>
-                        <span class="word-cell word-letter" data-word-index="3">L</span>
-                        <span class="word-cell">D</span>
-                        <span class="word-cell">E</span>
-                        <span class="word-cell word-letter" data-word-index="6">O</span>
-                        <span class="word-cell">M</span>
-
-                        <span class="word-cell">S</span>
-                        <span class="word-cell">Y</span>
-                        <span class="word-cell">T</span>
-                        <span class="word-cell">C</span>
-                        <span class="word-cell">V</span>
-                        <span class="word-cell word-letter" data-word-index="4">O</span>
-                        <span class="word-cell word-letter" data-word-index="7">R</span>
-                        <span class="word-cell">M</span>
-                        <span class="word-cell">A</span>
-
-                        <span class="word-cell">I</span>
-                        <span class="word-cell">D</span>
-                        <span class="word-cell">R</span>
-                        <span class="word-cell">A</span>
-                        <span class="word-cell">S</span>
-                        <span class="word-cell word-letter" data-word-index="8">L</span>
-                        <span class="word-cell">X</span>
-                        <span class="word-cell">Q</span>
-                        <span class="word-cell">E</span>
-
-                        <span class="word-cell">C</span>
-                        <span class="word-cell">O</span>
-                        <span class="word-cell">P</span>
-                        <span class="word-cell">E</span>
-                        <span class="word-cell word-letter" data-word-index="9">D</span>
-                        <span class="word-cell">A</span>
-                        <span class="word-cell">B</span>
-                        <span class="word-cell">N</span>
-                        <span class="word-cell">K</span>
-                    </div>
-
-                    <div class="world-destination">
-                        <span class="destination-word">
-                            <span data-destination-index="0">H</span>
-                            <span data-destination-index="1">E</span>
-                            <span data-destination-index="2">L</span>
-                            <span data-destination-index="3">L</span>
-                            <span data-destination-index="4">O</span>
-                        </span>
-                        <span class="destination-word">
-                            <span data-destination-index="5">W</span>
-                            <span data-destination-index="6">O</span>
-                            <span data-destination-index="7">R</span>
-                            <span data-destination-index="8">L</span>
-                            <span data-destination-index="9">D</span>
-                        </span>
+                    <div class="crossword-stage">
+                        <div class="crossword-board" id="crossword-board"></div>
                     </div>
                 </div>
 
@@ -148,10 +82,10 @@
 
                     <img
                         class="static-stage-portrait"
-                        src="assets/images/profile-stage/frame-6.png"
+                        src="assets/images/lens-stage/frame-9.png"
                         alt=""
                         width="1600"
-                        height="1200"
+                        height="900"
                         aria-hidden="true"
                     >
 

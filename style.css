@@ -1,3 +1,19 @@
+@font-face {
+    font-family: "Jost Local";
+    src: url("assets/Jost/OpenType/Jost-600-Semi.otf") format("opentype");
+    font-display: swap;
+    font-style: normal;
+    font-weight: 600;
+}
+
+@font-face {
+    font-family: "Jost Local";
+    src: url("assets/Jost/OpenType/Jost-700-Bold.otf") format("opentype");
+    font-display: swap;
+    font-style: normal;
+    font-weight: 700;
+}
+
 :root {
     --bg: #090a0b;
     --surface: #121416;
@@ -11,21 +27,20 @@
     --topbar-height: 72px;
     --page-gutter: clamp(22px, 4.5vw, 76px);
     --content-width: 1440px;
-    --hero-opacity: 1;
-    --hero-lift: 0px;
-    --grid-opacity: 1;
-    --selection-opacity: 1;
-    --word-layer-opacity: 1;
+    --crossword-opacity: 1;
+    --focus-cell-scale: 1;
+    --focus-cell-color: #D42500;
+    --focus-letter-opacity: 1;
+    --portrait-world-opacity: 0;
     --name-opacity: 0;
     --name-y: 160px;
     --scroll-cue-opacity: 1;
-    --portrait-x: 0px;
-    --portrait-y: 0px;
-    --portrait-size: 0px;
-    --portrait-height: 0px;
     --portrait-opacity: 0;
+    --portrait-stage-scale: 1;
     --story-opacity: 1;
+    --focus-o-scale-x: 1.045;
     --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --jost: "Jost Local", Futura, "Century Gothic", var(--sans);
     --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
@@ -175,7 +190,7 @@ main {
 
 .intro-track {
     z-index: 1;
-    height: 420vh;
+    height: 430vh;
     background: var(--bg);
 }
 
@@ -203,93 +218,101 @@ main {
     white-space: nowrap;
 }
 
-.word-search-visual {
+.crossword-visual {
     position: absolute;
     z-index: 2;
     inset: 0;
-    opacity: var(--hero-opacity);
+    overflow: hidden;
+    opacity: var(--crossword-opacity);
     pointer-events: none;
-    transform: translate3d(0, var(--hero-lift), 0);
-    will-change: opacity, transform;
+    will-change: opacity;
 }
 
-.word-search-visual .chapter-kicker {
+.crossword-visual .chapter-kicker {
     position: absolute;
+    z-index: 3;
     top: calc(var(--topbar-height) + 22px);
     left: var(--page-gutter);
 }
 
-.word-grid {
+.crossword-stage {
     position: absolute;
-    top: 51%;
+    inset: 0;
+}
+
+.crossword-board {
+    position: absolute;
+    top: 50%;
     left: 50%;
     display: grid;
-    width: min(43vw, 620px);
-    aspect-ratio: 9 / 7;
-    grid-template-columns: repeat(9, 1fr);
-    grid-template-rows: repeat(7, 1fr);
+    width:
+        min(
+            54vw,
+            630px,
+            calc(100svh - var(--topbar-height) - 104px)
+        );
+    aspect-ratio: 1;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    grid-template-rows: repeat(9, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    background: transparent;
     transform: translate3d(-50%, -50%, 0);
 }
 
-.word-cell {
+.crossword-cell {
     position: relative;
-    z-index: 1;
     display: grid;
     place-items: center;
-    color: rgba(244, 241, 232, 0.5);
-    font-family: var(--mono);
-    font-size: clamp(14px, 1.35vw, 21px);
+    border: 0;
+    color: #111214;
+    background: #D42500;
+    font-family: var(--jost);
+    font-size: clamp(14px, 2.1vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.04em;
     line-height: 1;
-    opacity: var(--grid-opacity);
-    transform-origin: center;
-    will-change: color, opacity, transform;
-}
-
-.word-cell::before {
-    position: absolute;
-    z-index: -1;
-    width: 70%;
-    aspect-ratio: 1;
-    border-radius: 3px;
-    background: var(--accent);
-    content: "";
-    opacity: 0;
-    transform: scale(0.78);
-}
-
-.word-letter {
-    z-index: 3;
-    opacity: var(--word-layer-opacity);
-}
-
-.word-letter.is-found {
-    color: #0c0d0e;
-}
-
-.word-letter.is-found::before {
-    opacity: var(--selection-opacity);
+    opacity: 1;
+    isolation: isolate;
     transform: scale(1);
+    transform-origin: center;
+    transition:
+        color 100ms ease,
+        transform 80ms steps(2, end);
+    will-change: transform;
 }
 
-.world-destination {
-    position: absolute;
-    top: 49%;
-    left: 50%;
-    display: flex;
-    align-items: center;
-    gap: 0.22em;
-    visibility: hidden;
-    font-size: clamp(72px, 11.5vw, 188px);
-    font-weight: 520;
-    letter-spacing: -0.085em;
-    line-height: 0.78;
-    transform: translate3d(-50%, -50%, 0);
-    white-space: nowrap;
+.crossword-cell.is-word {
+    z-index: 2;
+    font-weight: 700;
 }
 
-.destination-word,
-.destination-word > span {
+.crossword-cell.is-word.is-found {
+    color: var(--text);
+}
+
+.crossword-cell.is-cleared {
+    transform: scale(0);
+}
+
+.crossword-cell.is-focus-o {
+    z-index: 3;
+    font-weight: 700;
+    background: var(--focus-cell-color);
+    transform: scale(var(--focus-cell-scale));
+    transition: color 100ms ease;
+    will-change: transform;
+}
+
+.crossword-cell > .cell-letter {
+    position: relative;
+    z-index: 1;
+}
+
+.crossword-cell.is-focus-o > .cell-letter {
     display: inline-block;
+    opacity: var(--focus-letter-opacity);
+    transform: scaleX(var(--focus-o-scale-x));
 }
 
 .static-hero {
@@ -316,9 +339,10 @@ main {
     left: 50%;
     display: flex;
     gap: 0.22em;
+    font-family: var(--jost);
     font-size: clamp(72px, 11.5vw, 188px);
-    font-weight: 520;
-    letter-spacing: -0.085em;
+    font-weight: 600;
+    letter-spacing: -0.065em;
     line-height: 0.78;
     opacity: 0.32;
     transform: translate3d(-50%, -50%, 0);
@@ -330,7 +354,7 @@ main {
     z-index: 2;
     width: min(82vw, 1040px);
     height: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 16 / 9;
 }
 
 .static-hero h1 {
@@ -373,24 +397,44 @@ main {
     will-change: opacity;
 }
 
-.portrait-stage-actor {
+.portrait-world-visual {
     position: absolute;
-    z-index: 3;
-    top: 0;
-    left: 0;
-    width: var(--portrait-size);
-    height: var(--portrait-height);
-    opacity: var(--portrait-opacity);
-    transform: translate3d(var(--portrait-x), var(--portrait-y), 0);
-    transform-origin: top left;
-    will-change: width, height, opacity, transform;
+    z-index: 1;
+    top: 48%;
+    left: 50%;
+    display: flex;
+    gap: 0.22em;
+    font-family: var(--jost);
+    font-size: clamp(72px, 11.5vw, 188px);
+    font-weight: 600;
+    letter-spacing: -0.065em;
+    line-height: 0.78;
+    opacity: var(--portrait-world-opacity);
+    transform: translate3d(-50%, -50%, 0);
+    white-space: nowrap;
+    will-change: opacity;
 }
 
-.portrait-image,
-.static-stage-portrait {
+.portrait-stage-actor {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    opacity: var(--portrait-opacity);
+    transform: scale(var(--portrait-stage-scale));
+    transform-origin: center;
+    will-change: opacity, transform;
+}
+
+.portrait-image {
     display: block;
     width: 100%;
     height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.static-stage-portrait {
+    display: block;
     object-fit: contain;
 }
 
@@ -789,8 +833,13 @@ main {
         --topbar-height: 66px;
     }
 
-    .word-grid {
-        width: min(55vw, 460px);
+    .crossword-board {
+        width:
+            min(
+                72vw,
+                600px,
+                calc(100svh - var(--topbar-height) - 94px)
+            );
     }
 
     .about-layout {
@@ -837,7 +886,7 @@ main {
     }
 
     .intro-track {
-        height: 340vh;
+        height: 430vh;
     }
 
     .intro-stage {
@@ -847,24 +896,29 @@ main {
             56px;
     }
 
-    .word-search-visual .chapter-kicker {
+    .crossword-visual .chapter-kicker {
         top: calc(var(--topbar-height) + 16px);
     }
 
-    .word-grid {
-        top: 50%;
-        width: min(88vw, 420px);
+    .crossword-board {
+        width:
+            min(
+                92vw,
+                580px,
+                92svh
+            );
     }
 
-    .word-cell {
-        font-size: clamp(12px, 3.7vw, 18px);
+    .crossword-cell {
+        font-size: clamp(15px, 5.2vw, 24px);
     }
 
-    .world-destination {
+    .portrait-world-visual {
         flex-direction: column;
         gap: 0.08em;
         font-size: clamp(60px, 20vw, 104px);
         line-height: 0.72;
+        text-align: center;
     }
 
     .name-stage-visual {
@@ -1003,7 +1057,7 @@ main {
         padding: calc(var(--topbar-height) + 42px) var(--page-gutter) 70px;
     }
 
-    .word-search-visual {
+    .crossword-visual {
         display: none;
     }
 
@@ -1039,7 +1093,7 @@ main {
     padding: calc(var(--topbar-height) + 70px) var(--page-gutter) 100px;
 }
 
-.no-js .word-search-visual {
+.no-js .crossword-visual {
     display: none;
 }
 
