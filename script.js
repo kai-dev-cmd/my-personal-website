@@ -7,7 +7,10 @@ const aboutSection = document.querySelector("#about");
 const projectsSection = document.querySelector("#projects");
 const contactSection = document.querySelector("#email");
 const crosswordBoard = document.querySelector("#crossword-board");
+const portraitStageActor = document.querySelector(".portrait-stage-actor");
 const portraitImage = document.querySelector(".portrait-image");
+const polaroidActor = document.querySelector(".polaroid-actor");
+const aboutPolaroidCard = document.querySelector(".about-polaroid-card");
 const navigationLinks = [...document.querySelectorAll("[data-scroll-target]")];
 const copyEmailButton = document.querySelector("#copy-email");
 const copyStatus = document.querySelector("#copy-status");
@@ -17,6 +20,7 @@ const portraitFrameSources = Array.from(
     { length: 9 },
     (_, index) => `assets/images/lens-stage/frame-${index + 1}.png`
 );
+const portraitVisualCenterX = 791.44;
 
 const wordSearchRows = [
     "FQNRHTCVA",
@@ -128,16 +132,52 @@ function interpolate(start, end, progress) {
     return start + (end - start) * progress;
 }
 
-function getResolvedPortraitScale() {
-    if (window.innerWidth <= 700) {
-        return 0.84;
+function getPolaroidMetrics(viewportWidth, viewportHeight) {
+    let cardWidth;
+
+    if (viewportWidth <= 700) {
+        cardWidth = Math.min(viewportWidth * 0.52, 240);
+    } else if (viewportWidth <= 1200) {
+        cardWidth = Math.min(viewportWidth * 0.3, 300);
+    } else {
+        cardWidth = Math.min(viewportWidth * 0.2, 320);
     }
 
-    if (window.innerWidth <= 1000) {
-        return 0.8;
-    }
+    const cardHeight = cardWidth / 0.641;
+    const photoWidth = cardWidth * 0.8492;
+    const photoHeight = cardHeight * 0.7264;
+    const photoLeft = cardWidth * 0.0778;
+    const photoTop = cardHeight * 0.0855;
+    const photoCenterCorrectionX =
+        cardWidth / 2 - (photoLeft + photoWidth / 2);
+    const photoCenterCorrectionY =
+        cardHeight / 2 - (photoTop + photoHeight / 2);
+    const coverScale = Math.max(
+        viewportWidth / 1600,
+        viewportHeight / 900
+    );
+    const matchingScale =
+        Math.max(
+            viewportWidth / photoWidth,
+            viewportHeight / photoHeight
+        ) * 1.08;
+    const initialImageScale = coverScale / matchingScale;
+    const finalImageScale = Math.max(
+        photoWidth / 1600,
+        photoHeight / 900
+    );
 
-    return 0.76;
+    return {
+        cardWidth,
+        coverScale,
+        finalImageScale,
+        initialImageScale,
+        matchingScale,
+        photoCenterCorrectionX,
+        photoCenterCorrectionY,
+        photoHeight,
+        photoWidth
+    };
 }
 
 function preloadPortraitFrame(source) {
@@ -355,6 +395,10 @@ function updateStory() {
     storyFrame = null;
 
     const scrollPosition = window.scrollY;
+    const viewportWidth =
+        window.visualViewport?.width ?? window.innerWidth;
+    const visualViewportHeight =
+        window.visualViewport?.height ?? window.innerHeight;
     const viewportHeight = window.innerHeight;
 
     topbar.classList.toggle("is-scrolled", scrollPosition > 24);
@@ -370,64 +414,169 @@ function updateStory() {
         introTrack.offsetTop,
         introTrack.offsetTop + heroTravel
     );
-    const redZoomProgress = rangeProgress(heroProgress, 0.535, 0.625);
-    const blackFillProgress = rangeProgress(heroProgress, 0.595, 0.665);
-    const letterExitProgress = rangeProgress(heroProgress, 0.605, 0.65);
-    const crosswordExit = rangeProgress(heroProgress, 0.655, 0.715);
-    const portraitReveal = rangeProgress(heroProgress, 0.655, 0.715);
+    const redZoomProgress = rangeProgress(heroProgress, 0.535, 0.605);
+    const redBackgroundExit = rangeProgress(heroProgress, 0.565, 0.605);
+    const foregroundOHandoff = heroProgress >= 0.565;
+    const foregroundOExpansion = rangeProgress(heroProgress, 0.605, 0.77);
+    const foregroundOVisible =
+        foregroundOHandoff && heroProgress < 0.78;
+    const cameraRevealProgress = rangeProgress(
+        heroProgress,
+        0.655,
+        0.74
+    );
+    const cameraRevealComplete = cameraRevealProgress >= 0.995;
     const portraitSequenceProgress = progressBetween(
         heroProgress,
-        0.68,
-        0.86
+        0.74,
+        0.84
     );
     const requestedPortraitFrame =
         1 + Math.round(
             portraitSequenceProgress * (portraitFrameSources.length - 1)
         );
-    const portraitScaleProgress = rangeProgress(
+    const nameReveal = rangeProgress(heroProgress, 0.775, 0.84);
+    const nameExit = rangeProgress(heroProgress, 0.855, 0.925);
+    const polaroidHandoff = heroProgress >= 0.855;
+    const polaroidAdjust = rangeProgress(heroProgress, 0.855, 0.925);
+    const portraitBackgroundExit = rangeProgress(
         heroProgress,
-        0.73,
-        0.86
+        0.925,
+        0.955
     );
-    const portraitStageScale = interpolate(
+    const handoverStart =
+        aboutSection.offsetTop - viewportHeight * 0.58;
+    const handoverEnd =
+        aboutSection.offsetTop + viewportHeight * 0.05;
+    const polaroidHandover = rangeProgress(
+        scrollPosition,
+        handoverStart,
+        handoverEnd
+    );
+    const polaroidHandoverComplete = polaroidHandover >= 0.98;
+    const polaroidMetrics = getPolaroidMetrics(
+        viewportWidth,
+        visualViewportHeight
+    );
+    const adjustedPolaroidScale = interpolate(
+        polaroidMetrics.matchingScale,
         1,
-        getResolvedPortraitScale(),
-        portraitScaleProgress
+        polaroidAdjust
     );
-    const portraitWorldReveal = rangeProgress(heroProgress, 0.78, 0.89);
-    const nameReveal = rangeProgress(heroProgress, 0.86, 0.94);
+    const polaroidImageScale = interpolate(
+        polaroidMetrics.initialImageScale,
+        polaroidMetrics.finalImageScale,
+        polaroidAdjust
+    );
+    const effectiveImageScale =
+        polaroidImageScale * adjustedPolaroidScale;
+    const portraitDriftCorrectionX =
+        (portraitVisualCenterX - 800) *
+        (polaroidMetrics.coverScale - effectiveImageScale);
+    const polaroidImageX =
+        portraitDriftCorrectionX /
+        Math.max(adjustedPolaroidScale, 0.001) *
+        (1 - polaroidHandover);
+    const polaroidRotation = interpolate(
+        0,
+        -0.8,
+        polaroidHandover
+    );
+    const polaroidPhotoCenterY =
+        polaroidMetrics.photoCenterCorrectionY *
+        adjustedPolaroidScale *
+        (1 - polaroidAdjust);
+    const polaroidPhotoCenterX =
+        polaroidMetrics.photoCenterCorrectionX *
+        adjustedPolaroidScale *
+        (1 - polaroidHandover);
     const storyExit = rangeProgress(
         scrollPosition,
         aboutSection.offsetTop,
         aboutSection.offsetTop + viewportHeight * 0.25
     );
+    const aboutPolaroidRect = aboutPolaroidCard.getBoundingClientRect();
+    const handoverScale = aboutPolaroidRect.width /
+        Math.max(1, polaroidMetrics.cardWidth);
+    const polaroidScale = interpolate(
+        adjustedPolaroidScale,
+        handoverScale,
+        polaroidHandover
+    );
+    const polaroidTargetX =
+        aboutPolaroidRect.left +
+        aboutPolaroidRect.width / 2 -
+        viewportWidth / 2;
+    const polaroidTargetY =
+        aboutPolaroidRect.top +
+        aboutPolaroidRect.height / 2 -
+        visualViewportHeight / 2;
+    const polaroidX =
+        polaroidPhotoCenterX +
+        polaroidTargetX * polaroidHandover;
+    const polaroidY =
+        polaroidPhotoCenterY +
+        polaroidTargetY * polaroidHandover;
     const cueExit = rangeProgress(heroProgress, 0.02, 0.12);
     const focusCellScale = interpolate(
         1,
         focusMetrics.cellTargetScale,
         redZoomProgress
     );
-    const focusRed = Math.round(interpolate(212, 0, blackFillProgress));
-    const focusGreen = Math.round(interpolate(37, 0, blackFillProgress));
+    const foregroundOScale = interpolate(
+        focusCellScale,
+        focusMetrics.cellTargetScale * 6,
+        foregroundOExpansion
+    );
+    const cameraRevealRadius =
+        (
+            Math.hypot(
+                viewportWidth,
+                Math.max(viewportHeight, visualViewportHeight)
+            ) / 2 +
+            64
+        ) * cameraRevealProgress;
+    const portraitBackgroundReveal = rangeProgress(
+        heroProgress,
+        0.73,
+        0.755
+    );
 
     updateWordSearch(heroProgress);
     showPortraitFrame(requestedPortraitFrame);
+    portraitStageActor.classList.toggle("is-hidden", polaroidHandoff);
+    polaroidActor.classList.toggle(
+        "is-visible",
+        polaroidHandoff && !polaroidHandoverComplete
+    );
 
     root.style.setProperty(
         "--focus-cell-scale",
         focusCellScale.toFixed(4)
     );
     root.style.setProperty(
-        "--focus-cell-color",
-        `rgb(${focusRed}, ${focusGreen}, 0)`
+        "--focus-red-opacity",
+        (1 - redBackgroundExit).toFixed(3)
+    );
+    root.style.setProperty(
+        "--focus-foreground-scale",
+        foregroundOScale.toFixed(4)
+    );
+    root.style.setProperty(
+        "--camera-reveal-radius",
+        `${cameraRevealRadius.toFixed(2)}px`
     );
     root.style.setProperty(
         "--focus-letter-opacity",
-        (1 - letterExitProgress).toFixed(3)
+        foregroundOHandoff ? "0" : "1"
+    );
+    root.style.setProperty(
+        "--focus-foreground-opacity",
+        foregroundOVisible ? "1" : "0"
     );
     root.style.setProperty(
         "--crossword-opacity",
-        (1 - crosswordExit).toFixed(3)
+        cameraRevealComplete ? "0" : "1"
     );
     root.style.setProperty(
         "--scroll-cue-opacity",
@@ -435,23 +584,62 @@ function updateStory() {
     );
     root.style.setProperty(
         "--portrait-opacity",
-        (portraitReveal * (1 - storyExit)).toFixed(3)
+        cameraRevealProgress > 0
+            ? (1 - storyExit).toFixed(3)
+            : "0"
     );
     root.style.setProperty(
-        "--portrait-stage-scale",
-        portraitStageScale.toFixed(4)
+        "--portrait-stage-background-opacity",
+        (
+            portraitBackgroundReveal
+            * (1 - portraitBackgroundExit)
+            * (1 - storyExit)
+        ).toFixed(3)
     );
     root.style.setProperty(
-        "--portrait-world-opacity",
-        (portraitWorldReveal * 0.3 * (1 - storyExit)).toFixed(3)
+        "--name-stage-opacity",
+        (
+            nameReveal
+            * (1 - nameExit)
+            * (1 - storyExit)
+        ).toFixed(3)
     );
     root.style.setProperty(
-        "--name-opacity",
-        (nameReveal * (1 - storyExit)).toFixed(3)
+        "--name-stage-y",
+        `${((1 - nameReveal) * 24 - nameExit * 18).toFixed(2)}px`
+    );
+    root.style.setProperty("--portrait-stage-scale", "1");
+    root.style.setProperty(
+        "--polaroid-card-width",
+        `${polaroidMetrics.cardWidth.toFixed(2)}px`
     );
     root.style.setProperty(
-        "--name-y",
-        `${(1 - nameReveal) * 160}px`
+        "--polaroid-scale",
+        polaroidScale.toFixed(4)
+    );
+    root.style.setProperty(
+        "--polaroid-image-scale",
+        polaroidImageScale.toFixed(5)
+    );
+    root.style.setProperty(
+        "--polaroid-image-x",
+        `${polaroidImageX.toFixed(3)}px`
+    );
+    root.style.setProperty(
+        "--polaroid-x",
+        `${polaroidX.toFixed(2)}px`
+    );
+    root.style.setProperty(
+        "--polaroid-y",
+        `${polaroidY.toFixed(2)}px`
+    );
+    root.style.setProperty(
+        "--polaroid-rotation",
+        `${polaroidRotation.toFixed(3)}deg`
+    );
+    root.style.setProperty(
+        "--about-polaroid-opacity",
+        polaroidHandoverComplete ? "1" : "0"
     );
     root.style.setProperty("--story-opacity", (1 - storyExit).toFixed(3));
 }
@@ -543,14 +731,25 @@ function clearAnimatedStyles() {
     [
         "--crossword-opacity",
         "--focus-cell-scale",
-        "--focus-cell-color",
+        "--focus-red-opacity",
         "--focus-letter-opacity",
-        "--portrait-world-opacity",
-        "--name-opacity",
-        "--name-y",
+        "--focus-foreground-opacity",
+        "--focus-foreground-scale",
+        "--camera-reveal-radius",
         "--scroll-cue-opacity",
         "--portrait-opacity",
         "--portrait-stage-scale",
+        "--portrait-stage-background-opacity",
+        "--name-stage-opacity",
+        "--name-stage-y",
+        "--polaroid-card-width",
+        "--polaroid-scale",
+        "--polaroid-image-scale",
+        "--polaroid-image-x",
+        "--polaroid-x",
+        "--polaroid-y",
+        "--polaroid-rotation",
+        "--about-polaroid-opacity",
         "--story-opacity"
     ].forEach((property) => root.style.removeProperty(property));
 
@@ -562,6 +761,9 @@ function clearAnimatedStyles() {
     clearableCells.forEach(({ element }) => {
         element.classList.remove("is-cleared");
     });
+
+    portraitStageActor.classList.remove("is-hidden");
+    polaroidActor.classList.remove("is-visible");
 }
 
 navigationLinks.forEach((link) => {
@@ -583,6 +785,7 @@ portraitImage.addEventListener("error", () => {
 window.addEventListener("scroll", scheduleStoryUpdate, { passive: true });
 window.addEventListener("resize", handleViewportChange);
 window.addEventListener("orientationchange", handleViewportChange);
+window.visualViewport?.addEventListener("resize", handleViewportChange);
 
 reducedMotion.addEventListener("change", () => {
     clearAnimatedStyles();

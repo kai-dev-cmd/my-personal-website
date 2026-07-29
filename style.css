@@ -29,14 +29,26 @@
     --content-width: 1440px;
     --crossword-opacity: 1;
     --focus-cell-scale: 1;
-    --focus-cell-color: #D42500;
+    --focus-red-opacity: 1;
     --focus-letter-opacity: 1;
-    --portrait-world-opacity: 0;
-    --name-opacity: 0;
-    --name-y: 160px;
+    --focus-foreground-opacity: 0;
+    --focus-foreground-scale: 1;
+    --camera-reveal-radius: 0px;
+    --camera-reveal-feather: clamp(14px, 2.2vmin, 28px);
     --scroll-cue-opacity: 1;
     --portrait-opacity: 0;
     --portrait-stage-scale: 1;
+    --portrait-stage-background-opacity: 0;
+    --name-stage-opacity: 0;
+    --name-stage-y: 24px;
+    --polaroid-card-width: min(20vw, 320px);
+    --polaroid-scale: 1;
+    --polaroid-image-scale: 1;
+    --polaroid-image-x: 0px;
+    --polaroid-x: 0px;
+    --polaroid-y: 0px;
+    --polaroid-rotation: -0.8deg;
+    --about-polaroid-opacity: 0;
     --story-opacity: 1;
     --focus-o-scale-x: 1.045;
     --sans: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -298,7 +310,7 @@ main {
 .crossword-cell.is-focus-o {
     z-index: 3;
     font-weight: 700;
-    background: var(--focus-cell-color);
+    background: rgb(212 37 0 / var(--focus-red-opacity));
     transform: scale(var(--focus-cell-scale));
     transition: color 100ms ease;
     will-change: transform;
@@ -332,42 +344,30 @@ main {
     left: 0;
 }
 
-.static-world {
-    position: absolute;
-    z-index: 1;
-    top: 48%;
-    left: 50%;
-    display: flex;
-    gap: 0.22em;
-    font-family: var(--jost);
-    font-size: clamp(72px, 11.5vw, 188px);
-    font-weight: 600;
-    letter-spacing: -0.065em;
-    line-height: 0.78;
-    opacity: 0.32;
-    transform: translate3d(-50%, -50%, 0);
-    white-space: nowrap;
-}
-
-.static-stage-portrait {
+.static-polaroid-card {
     position: relative;
+    overflow: hidden;
     z-index: 2;
-    width: min(82vw, 1040px);
-    height: auto;
-    aspect-ratio: 16 / 9;
+    width: min(20vw, 320px);
+    aspect-ratio: 0.641;
+    margin: 0;
+    background: transparent;
+    transform: rotate(-0.8deg);
 }
 
-.static-hero h1 {
+.static-name {
     position: absolute;
     z-index: 3;
     right: 0;
-    bottom: clamp(22px, 5vh, 54px);
+    bottom: clamp(26px, 7svh, 84px);
     left: 0;
     margin: 0;
-    font-size: clamp(72px, 10vw, 150px);
-    font-weight: 520;
-    letter-spacing: -0.075em;
-    line-height: 0.82;
+    color: var(--text);
+    font-family: var(--jost);
+    font-size: clamp(50px, 8vw, 116px);
+    font-weight: 600;
+    letter-spacing: -0.065em;
+    line-height: 0.85;
     text-align: center;
 }
 
@@ -389,7 +389,7 @@ main {
 
 .story-layer {
     position: fixed;
-    z-index: 5;
+    z-index: 15;
     inset: 0;
     overflow: hidden;
     opacity: var(--story-opacity);
@@ -397,21 +397,13 @@ main {
     will-change: opacity;
 }
 
-.portrait-world-visual {
+.story-layer::before {
     position: absolute;
-    z-index: 1;
-    top: 48%;
-    left: 50%;
-    display: flex;
-    gap: 0.22em;
-    font-family: var(--jost);
-    font-size: clamp(72px, 11.5vw, 188px);
-    font-weight: 600;
-    letter-spacing: -0.065em;
-    line-height: 0.78;
-    opacity: var(--portrait-world-opacity);
-    transform: translate3d(-50%, -50%, 0);
-    white-space: nowrap;
+    z-index: 0;
+    inset: 0;
+    background: #000;
+    content: "";
+    opacity: var(--portrait-stage-background-opacity);
     will-change: opacity;
 }
 
@@ -420,9 +412,36 @@ main {
     z-index: 2;
     inset: 0;
     opacity: var(--portrait-opacity);
+    -webkit-clip-path:
+        circle(var(--camera-reveal-radius) at 50% 50%);
+    clip-path: circle(var(--camera-reveal-radius) at 50% 50%);
+    -webkit-mask-image:
+        radial-gradient(
+            circle at 50% 50%,
+            #000 0,
+            #000 calc(
+                var(--camera-reveal-radius)
+                - var(--camera-reveal-feather)
+            ),
+            transparent var(--camera-reveal-radius)
+        );
+    mask-image:
+        radial-gradient(
+            circle at 50% 50%,
+            #000 0,
+            #000 calc(
+                var(--camera-reveal-radius)
+                - var(--camera-reveal-feather)
+            ),
+            transparent var(--camera-reveal-radius)
+        );
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
     transform: scale(var(--portrait-stage-scale));
     transform-origin: center;
-    will-change: opacity, transform;
+    will-change: opacity, transform, clip-path;
 }
 
 .portrait-image {
@@ -433,26 +452,130 @@ main {
     object-position: center;
 }
 
-.static-stage-portrait {
-    display: block;
-    object-fit: contain;
+.focus-o-foreground {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 50%;
+    color: var(--text);
+    font-family: var(--jost);
+    font-size: clamp(14px, 2.1vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    opacity: var(--focus-foreground-opacity);
+    transform:
+        translate3d(-50%, -50%, 0)
+        scale(var(--focus-foreground-scale))
+        scaleX(var(--focus-o-scale-x));
+    transform-origin: center;
+    will-change: opacity, transform;
 }
 
 .name-stage-visual {
     position: absolute;
     z-index: 4;
-    right: 0;
-    bottom: clamp(30px, 7vh, 74px);
-    left: 0;
+    right: var(--page-gutter);
+    bottom: clamp(52px, 8svh, 112px);
+    left: var(--page-gutter);
     margin: 0;
-    font-size: clamp(72px, 10vw, 150px);
-    font-weight: 520;
-    letter-spacing: -0.075em;
+    color: var(--text);
+    font-family: var(--jost);
+    font-size: clamp(56px, 8.8vw, 138px);
+    font-weight: 600;
+    letter-spacing: -0.07em;
     line-height: 0.82;
+    opacity: var(--name-stage-opacity);
     text-align: center;
-    opacity: var(--name-opacity);
-    transform: translate3d(0, var(--name-y), 0);
+    transform: translate3d(0, var(--name-stage-y), 0);
     will-change: opacity, transform;
+}
+
+.polaroid-actor {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: grid;
+    visibility: hidden;
+    place-items: center;
+    pointer-events: none;
+}
+
+.polaroid-actor.is-visible {
+    visibility: visible;
+}
+
+.portrait-stage-actor.is-hidden {
+    visibility: hidden;
+}
+
+.polaroid-card {
+    position: relative;
+    overflow: hidden;
+    width: var(--polaroid-card-width);
+    aspect-ratio: 0.641;
+    margin: 0;
+    background: transparent;
+    transform:
+        translate3d(var(--polaroid-x), var(--polaroid-y), 0)
+        scale(var(--polaroid-scale))
+        rotate(var(--polaroid-rotation));
+    transform-origin: center;
+    will-change: transform;
+}
+
+.polaroid-photo-window {
+    position: absolute;
+    z-index: 1;
+    top: 8.55%;
+    left: 7.78%;
+    overflow: hidden;
+    width: 84.92%;
+    height: 72.64%;
+    background: #000;
+}
+
+.polaroid-frame-image {
+    position: absolute;
+    z-index: 2;
+    top: 49.66%;
+    left: 50.93%;
+    display: block;
+    width: 171.43%;
+    max-width: none;
+    height: auto;
+    pointer-events: none;
+    transform: translate3d(-50%, -50%, 0);
+}
+
+.portrait-final-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.polaroid-card .portrait-final-image {
+    position: absolute;
+    top: 50%;
+    left: calc(50% + var(--polaroid-image-x));
+    width: 1600px;
+    max-width: none;
+    height: 900px;
+    object-fit: fill;
+    transform:
+        translate3d(-50%, -50%, 0)
+        scale(var(--polaroid-image-scale));
+    transform-origin: center;
+    will-change: transform;
+}
+
+.static-stage-portrait {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .about-section {
@@ -470,9 +593,23 @@ main {
 
 .about-layout {
     display: grid;
-    grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.75fr);
+    grid-template-columns:
+        minmax(190px, 0.48fr)
+        minmax(0, 1.12fr)
+        minmax(280px, 0.72fr);
     align-items: start;
-    gap: clamp(60px, 10vw, 170px);
+    gap: clamp(36px, 5vw, 90px);
+}
+
+.about-polaroid-card {
+    position: relative;
+    overflow: hidden;
+    width: clamp(200px, 20vw, 320px);
+    aspect-ratio: 0.641;
+    margin: 0;
+    background: transparent;
+    opacity: var(--about-polaroid-opacity);
+    transform: rotate(-0.8deg);
 }
 
 .about-layout h2 {
@@ -847,6 +984,10 @@ main {
         gap: 60px;
     }
 
+    .about-polaroid-card {
+        justify-self: center;
+    }
+
     .about-facts {
         margin-top: 28px;
     }
@@ -913,38 +1054,24 @@ main {
         font-size: clamp(15px, 5.2vw, 24px);
     }
 
-    .portrait-world-visual {
-        flex-direction: column;
-        gap: 0.08em;
-        font-size: clamp(60px, 20vw, 104px);
-        line-height: 0.72;
-        text-align: center;
-    }
-
-    .name-stage-visual {
-        bottom: 28px;
-        font-size: clamp(58px, 18vw, 92px);
-    }
-
     .scroll-cue {
         bottom: 22px;
     }
 
-    .static-world {
-        flex-direction: column;
-        gap: 0.08em;
-        font-size: clamp(60px, 20vw, 104px);
-        line-height: 0.72;
-        text-align: center;
+    .static-polaroid-card {
+        width: min(52vw, 240px);
     }
 
-    .static-stage-portrait {
-        width: min(126vw, 700px);
+    .static-name {
+        bottom: max(34px, env(safe-area-inset-bottom));
+        font-size: clamp(44px, 13vw, 68px);
     }
 
-    .static-hero h1 {
-        bottom: 26px;
-        font-size: clamp(58px, 18vw, 92px);
+    .name-stage-visual {
+        right: 18px;
+        bottom: max(42px, calc(env(safe-area-inset-bottom) + 24px));
+        left: 18px;
+        font-size: clamp(48px, 15vw, 78px);
     }
 
     .about-section {
@@ -955,6 +1082,10 @@ main {
 
     .about-layout {
         gap: 46px;
+    }
+
+    .about-polaroid-card {
+        width: min(52vw, 240px);
     }
 
     .about-facts {
@@ -1042,6 +1173,10 @@ main {
         display: none;
     }
 
+    .about-polaroid-card {
+        opacity: 1;
+    }
+
     .intro-track {
         height: auto;
     }
@@ -1055,6 +1190,7 @@ main {
         display: block;
         min-height: auto;
         padding: calc(var(--topbar-height) + 42px) var(--page-gutter) 70px;
+        background: #000;
     }
 
     .crossword-visual {
@@ -1078,6 +1214,10 @@ main {
     display: none;
 }
 
+.no-js .about-polaroid-card {
+    opacity: 1;
+}
+
 .no-js .intro-track {
     height: auto;
 }
@@ -1091,6 +1231,7 @@ main {
     display: block;
     min-height: auto;
     padding: calc(var(--topbar-height) + 70px) var(--page-gutter) 100px;
+    background: #000;
 }
 
 .no-js .crossword-visual {
